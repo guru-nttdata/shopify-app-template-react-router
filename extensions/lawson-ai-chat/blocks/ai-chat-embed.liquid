@@ -1,0 +1,40 @@
+{% comment %}
+  This embed intentionally passes no customer data. Shopify forwards the signed
+  logged_in_customer_id server-to-server only when the widget POSTs to the App Proxy.
+{% endcomment %}
+<script
+  src="{{ block.settings.embed_gateway_url | escape }}"
+  data-site-key="{{ block.settings.site_key | escape }}"
+  data-role="shopper"
+  data-adapter="shopify"
+  data-identity-url="{{ block.settings.identity_path | escape }}"
+  async>
+</script>
+
+{% schema %}
+{
+  "name": "AI Chat",
+  "target": "body",
+  "settings": [
+    {
+      "type": "text",
+      "id": "embed_gateway_url",
+      "label": "Embed loader URL",
+      "default": "https://agents.example.com/embed/v1/loader.js"
+    },
+    {
+      "type": "text",
+      "id": "site_key",
+      "label": "AgenticAI site key",
+      "default": "pk_lawson"
+    },
+    {
+      "type": "text",
+      "id": "identity_path",
+      "label": "App Proxy identity path",
+      "default": "/apps/lawson-ai/identity",
+      "info": "Update this if the merchant customizes the App Proxy prefix or subpath in Shopify admin."
+    }
+  ]
+}
+{% endschema %}
