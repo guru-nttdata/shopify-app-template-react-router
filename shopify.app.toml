@@ -14,6 +14,9 @@ url = "/proxy/lawson-ai"
 prefix = "apps"
 subpath = "lawson-ai"
 
+[webhooks]
+api_version = "2027-01"
+
 [auth]
 redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
 
