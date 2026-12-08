@@ -1,0 +1,13 @@
+[[extensions]]
+name = "Lawson B2B reporting"
+handle = "lawson-b2b-reporting"
+uid = "2e42fffc-3df4-030a-a067-10fe0d358533a3da6d6e"
+type = "ui_extension"
+api_version = "2027-01"
+description = "Read-only prepared reporting for fulfilled B2B company locations with repeat orders in the last 12 months. Use it for location-level order counts, total sales, net sales, quantity ordered, and net items sold."
+
+[[extensions.targeting]]
+target = "admin.app.tools.data"
+module = "./src/index.js"
+tools = "./tools.json"
+instructions = "./instructions.md"

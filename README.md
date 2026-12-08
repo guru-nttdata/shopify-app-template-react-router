@@ -71,6 +71,32 @@ From the actual storefront domain, open the browser network panel while signed i
 
 The test suite mocks only the external Shopify verifier boundary. Production code always calls Shopify’s `authenticate.public.appProxy`; final validation of Shopify-generated signatures requires a live installed store and `shopify app dev` HTTPS tunnel.
 
+## Sidekick B2B reporting POC
+
+This app also includes a read-only Sidekick App Data extension at `extensions/lawson-b2b-reporting`. It answers questions about **company locations** with at least two fulfilled B2B orders in the last 12 months. Results are location-level aggregates, never company-level totals or customer contact data.
+
+Before using it, ensure the linked app configuration has `read_reports`, Shopify-managed installation (`use_legacy_install_flow = false`), and Level 2 protected-customer-data approval. ShopifyQL requires all three. The current linked configuration has the reporting and B2B company scopes; Shopify continues to enforce protected-data approval when the report is refreshed.
+
+Apply the new app-owned snapshot migration and deploy the config/extension:
+
+```powershell
+npx prisma migrate deploy
+shopify app deploy
+shopify app dev
+```
+
+From the embedded app home, select **Refresh B2B reporting snapshot**. This is an authenticated, explicit refresh and is deliberately not scheduled. It runs the ShopifyQL query server-side and writes an aggregate-only snapshot to the existing Prisma database. The Sidekick tool reads only that snapshot through `GET /api/sidekick/b2b-repeat-locations`; it does not execute ShopifyQL or expose an Admin API token.
+
+An authenticated embedded-app client can also explicitly refresh with `POST /api/reports/b2b-repeat-locations/refresh`. Both routes use `authenticate.admin(request)`; the Sidekick route returns the official CORS headers via the Shopify helper for the Sidekick sandbox.
+
+Useful merchant questions include:
+
+- “Show the top 10 B2B company locations with repeat fulfilled orders.”
+- “Which B2B company locations generated the highest sales?”
+- “How many orders and how much net sales did these locations generate?”
+
+Open the development store directly after `shopify app dev`, use the Sidekick extension preview in the CLI development panel, refresh the snapshot, and ask one of the questions above. The response is deliberately `no_report_available` until a merchant refreshes it. A production Sidekick round trip cannot be claimed verified until that store-specific preview is completed.
+
 ## Identity and JWT security
 
 The route never reads a customer ID from a request body, header, Liquid variable, or client state. After the official verifier succeeds, it uses only Shopify’s signed query context and the installed session’s shop. The session must exist, its shop must match both `LAWSON_SHOP_DOMAIN` and the signed `shop` parameter, and `logged_in_customer_id` must be numeric. Missing customer context is a guest, never an authenticated customer.
@@ -104,7 +130,7 @@ The replay and rate-limit controls are intentionally in-process safeguards. In a
 | Variable | Purpose |
 | --- | --- |
 | `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `SHOPIFY_APP_URL` | Shopify app credentials and public HTTPS URL |
-| `SHOPIFY_APP_SCOPES` | `write_app_proxy` |
+| `SHOPIFY_APP_SCOPES` | Set by Shopify CLI from the linked app configuration; includes `read_reports` for Sidekick B2B reporting. |
 | `LAWSON_SHOP_DOMAIN`, `LAWSON_TENANT` | Strict installation allowlist and assertion tenant |
 | `AGENTICAI_EMBED_GATEWAY_URL`, `AGENTICAI_SITE_KEY` | Operational widget configuration (embed settings supply public values) |
 | `AGENTICAI_ASSERTION_ISSUER`, `AGENTICAI_ASSERTION_AUDIENCE` | Token Exchange validation contract |

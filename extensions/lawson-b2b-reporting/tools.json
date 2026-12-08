@@ -1,0 +1,25 @@
+[
+  {
+    "$schema": "https://extensions.shopifycdn.com/shopifycloud/schemas/v1/tool.json",
+    "name": "get_repeat_b2b_locations",
+    "description": "Get the prepared, read-only report of fulfilled B2B company locations with at least two orders in the last 12 months. Returns location-level order counts, sales, and item quantities.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of company locations to return. Defaults to 10 and cannot exceed 20.",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 10
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Zero-based position in the prepared results.",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    }
+  }
+]

@@ -32,3 +32,13 @@ model Session {
   refreshToken        String?
   refreshTokenExpires DateTime?
 }
+
+// App-owned, aggregate-only snapshot. It contains no customer contact details
+// and lets the Sidekick extension return quickly without querying ShopifyQL.
+model B2BReportingSnapshot {
+  shop          String   @id
+  refreshedAt   DateTime
+  locationsJson String
+  warningsJson  String   @default("[]")
+  isPartial     Boolean  @default(false)
+}

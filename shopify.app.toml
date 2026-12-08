@@ -5,20 +5,25 @@ name = "Lawson Product descovery app"
 application_url = "https://shopify.dev/apps/default-app-home"
 embedded = true
 
-[access_scopes]
-# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_app_proxy"
-
-[app_proxy]
-url = "/proxy/lawson-ai"
-prefix = "apps"
-subpath = "lawson-ai"
+[build]
+automatically_update_urls_on_dev = true
 
 [webhooks]
 api_version = "2027-01"
 
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_analytics,write_app_proxy,read_companies,write_companies,write_draft_orders,read_draft_orders,read_products,write_products,write_reports,read_reports,customer_read_companies,customer_write_companies,customer_read_draft_orders,customer_read_orders,customer_write_orders"
+optional_scopes = [ ]
+use_legacy_install_flow = false
+
 [auth]
 redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
 
-[build]
-automatically_update_urls_on_dev = true
+[app_proxy]
+url = "https://shopify.dev/apps/default-app-home/proxy/lawson-ai"
+subpath = "lawson-ai"
+prefix = "apps"
+
+[sidekick]
+extensions_summary = "Read-only Lawson reporting for repeat fulfilled B2B company locations, including order counts, sales, and item quantities for the last 12 months."
